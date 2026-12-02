@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors TroveColors.surface / TroveColors.primary so the launch screen
+         and the adaptive icon match the Flutter theme exactly. -->
+    <color name="trove_ivory">#FBF9F5</color>
+    <color name="trove_terracotta">#974221</color>
+</resources>

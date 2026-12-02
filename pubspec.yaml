@@ -1,0 +1,73 @@
+name: trove
+description: "TROVE — a local-first document scanner and manager. Your documents. Organized. Accessible."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management (same approach as the reference project).
+  provider: ^6.1.5+1
+
+  # Local persistence: SQLite for record metadata, files for the documents.
+  sqflite: ^2.4.2+1
+  path: ^1.9.1
+
+  # Camera capture + runtime permission flow.
+  camera: ^0.12.0+2
+
+  # PDF generation and in-app PDF rendering.
+  pdf: ^3.12.0
+
+  intl: ^0.20.3
+  uuid: ^4.6.0
+
+# The `pdf` package pins archive <4.1, but archive 4.0.9 no longer exposes the
+# `decodeLazy` entry point that `image` >=4.11 calls. Both packages work with
+# archive 4.5, and `pdf` only touches archive in its (unused) JavaScript PDF
+# writer, so the override keeps a single, compiling archive version.
+dependency_overrides:
+  archive: ^4.5.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # On-device tests: the SQLite plugin, the platform channels and the real
+  # filesystem only exist on Android, so the data layer is tested there.
+  integration_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/branding/
+
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-SemiBold.ttf
+          weight: 600

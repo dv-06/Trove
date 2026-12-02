@@ -1,0 +1,8 @@
+include: package:flutter_lints/flutter.yaml
+
+# TROVE keeps the default lint set. The rules below are the ones the codebase
+# actively relies on for the lab submission.
+linter:
+  rules:
+    prefer_single_quotes: true
+    unawaited_futures: true

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider roots.
+     `Context.getFilesDir()` is this app's internal storage directory; TROVE
+     keeps its documents in <files>/trove. Exposing that subtree and nothing
+     else gives the intent system read access to TROVE PDFs via content:// URIs
+     only, without ever handing out the private directory path. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="trove_internal" path="trove/"/>
+    <cache-path name="trove_cache" path="."/>
+</paths>
