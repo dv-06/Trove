@@ -44,9 +44,9 @@ class TroveAppHeader extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Image.asset(
                   'assets/branding/trove_mark.png',
-                  width: 26,
-                  height: 26,
-                  filterQuality: FilterQuality.medium,
+                  width: 28,
+                  height: 28,
+                  filterQuality: FilterQuality.high,
                   semanticLabel: 'TROVE',
                 ),
                 const SizedBox(width: TroveSpacing.sm),

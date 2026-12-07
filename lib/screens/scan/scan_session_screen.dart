@@ -188,35 +188,6 @@ class _ScanSessionScreenState extends State<ScanSessionScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: TroveColors.surfaceContainerLowest,
-                      borderRadius: TroveRadius.borderLg,
-                      border: Border.all(color: TroveColors.structuralLine),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.picture_as_pdf_outlined,
-                          size: 18,
-                          color: TroveColors.secondary,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Saving writes one multi-page PDF to app storage '
-                            'and one row to the SQLite library.',
-                            style: TroveTypography.bodySm.copyWith(
-                              color: TroveColors.secondary,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

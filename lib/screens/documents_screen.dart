@@ -133,8 +133,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       context,
       title: 'Delete “${document.name}”?',
       message:
-          'This removes the PDF from local storage and the record from the '
-          'SQLite database. It cannot be undone.',
+          'This permanently removes the document from your device. It cannot '
+          'be undone.',
     );
     if (!confirmed || !mounted) return;
     try {
@@ -227,14 +227,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Every file below is a PDF in this app\'s private storage.',
-                style: TroveTypography.bodyMd.copyWith(
-                  color: TroveColors.secondary,
-                ),
-              ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               TroveSearchField(
                 controller: _searchController,
                 onChanged: _onSearchChanged,
@@ -317,11 +310,15 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 )
               else if (documents.isEmpty)
                 TroveEmptyState(
-                  icon: Icons.folder_open_outlined,
+                  leading: Image.asset(
+                    'assets/branding/trove_mark.png',
+                    width: 48,
+                    height: 48,
+                    filterQuality: FilterQuality.high,
+                  ),
                   title: 'No documents yet',
                   subtitle:
-                      'Scan a page and TROVE writes a PDF into private storage '
-                      'and records it in SQLite.',
+                      'Scan a document or import a PDF to build your library.',
                   action: FilledButton.icon(
                     onPressed: _openScan,
                     icon: const Icon(

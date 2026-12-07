@@ -20,29 +20,16 @@ Future<String?> showRenameDialog(
     builder: (context) {
       return AlertDialog(
         title: Text(title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              controller: controller,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (value) => Navigator.of(context).pop(value),
-              style: TroveTypography.bodyMd.copyWith(
-                color: TroveColors.onSurface,
-              ),
-              decoration: const InputDecoration(hintText: 'Document name'),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'The PDF file on disk is renamed too.',
-              style: TroveTypography.bodySm.copyWith(
-                color: TroveColors.secondary,
-              ),
-            ),
-          ],
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (value) => Navigator.of(context).pop(value),
+          style: TroveTypography.bodyMd.copyWith(
+            color: TroveColors.onSurface,
+          ),
+          decoration: const InputDecoration(hintText: 'Document name'),
         ),
         actions: [
           TextButton(
@@ -103,7 +90,7 @@ Future<String?> showCategoryPicker(
               ),
               const SizedBox(height: 4),
               Text(
-                'Categories live in the database, so this is one UPDATE.',
+                'Choose a category for this document.',
                 style: TroveTypography.bodySm.copyWith(
                   color: TroveColors.secondary,
                 ),

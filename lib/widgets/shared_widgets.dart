@@ -55,6 +55,8 @@ class TroveSearchField extends StatelessWidget {
                   color: TroveColors.secondary,
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 filled: false,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 isDense: true,
@@ -237,12 +239,14 @@ class TroveEmptyState extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.icon = Icons.folder_open_outlined,
+    this.leading,
     this.action,
   });
 
   final String title;
   final String? subtitle;
   final IconData icon;
+  final Widget? leading;
   final Widget? action;
 
   @override
@@ -253,15 +257,16 @@ class TroveEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: TroveColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Icon(icon, size: 26, color: TroveColors.secondary),
-            ),
+            leading ??
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: TroveColors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Icon(icon, size: 26, color: TroveColors.secondary),
+                ),
             const SizedBox(height: 16),
             Text(
               title,

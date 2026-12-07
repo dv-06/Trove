@@ -26,9 +26,11 @@ is a document scanner, so those features were excluded rather than ported.
 
 ## 2. What was independently implemented
 
-- **Scanner flow**: camera preview with torch/camera switch, capture, four-corner
-  crop editor with live quad overlay, perspective correction, multi-page session,
-  review screen with per-page removal, naming and category selection.
+- **Scanner flow**: camera preview with torch/camera switch, capture, automatic
+  page-edge detection, four-corner crop editor with live quad overlay and manual
+  adjustment, perspective correction, per-page filters (Original, Grayscale,
+  Black & White, Enhanced), multi-page session, review screen with per-page
+  removal, naming and category selection.
 - **PDF pipeline**: A4 PDF assembly in a background isolate, first-page JPEG
   thumbnails, page counting for imports.
 - **Storage layer**: `TroveStoragePaths` (files vs cache separation),
@@ -37,11 +39,19 @@ is a document scanner, so those features were excluded rather than ported.
   wildcard-escaped `LIKE` search, aggregates for the dashboard.
 - **Platform bridge (Kotlin)**: storage paths, camera permission with rationale and
   permanent-denial detection, `ACTION_VIEW`/`ACTION_SEND`/`ACTION_OPEN_DOCUMENT`
-  over `FileProvider`, `PdfRenderer` page rendering, bitmap rectify/thumbnail.
+  over `FileProvider`, `PdfRenderer` page rendering, single-threaded background
+  worker (`Executors.newSingleThreadExecutor`) so bitmap/PDF work never blocks the
+  UI thread, EXIF-aware decoding and single-pass EXIF+projective `imageRectify`,
+  morphologically closed Otsu flood-fill + convex hull + gradient-guided Hough
+  quad detection with edge-coverage scoring, strip-processed page filters
+  (including adaptive integral-image B&W and percentile LUT Enhanced).
 - **UI**: dashboard, library, detail, PDF reader, settings, and all scan screens,
-  built against the LORE-derived theme.
-- **Branding**: TROVE chest mark generated geometrically (`tools/make_branding.py`),
-  adaptive launcher icon, splash mark, in-app wordmark.
+  built against the LORE-derived theme with cleaned-up, user-facing copy and the
+  updated `Logo` branding across launcher icons, splash screen, header, empty
+  states, and About.
+- **Branding**: derived directly from `Logo` (`tools/make_branding.py`) into
+  all Android adaptive/legacy launcher icon densities (`#833C2B` tile), splash
+  marks, and in-app brand marks (`assets/branding/`).
 
 ## 3. Architecture
 
@@ -101,6 +111,7 @@ Additional environment fixes (not app changes):
 | Database management | SQLite v1 schema, indexes, DAO, aggregates | Integration test: insert, search, counts, category filter, reopen persistence |
 | Permission management | `CAMERA` runtime request in Kotlin, rationale/`permanentlyDenied` handling, settings intent | Denied state screen and system prompt observed on device |
 | Android APIs | `PdfRenderer`, `BitmapFactory`, `Matrix.setPolyToPoly`, `Canvas`, `Bitmap.compress`, `Context.getFilesDir/getCacheDir` | In-app page rendering and corrected page size observed |
+| Image processing | `MainActivity.kt`: luminance histogram + Otsu threshold, flood fill, extreme-point corners, luma/B&W/contrast filters | Integration test asserts detected quads for upright and 8°-rotated pages and checks filter pixels |
 | Intents | `ACTION_VIEW`, `ACTION_SEND`, `ACTION_OPEN_DOCUMENT`, `FileProvider` with read grants | Share/open handlers wired to the same PDF path |
 | Application lifecycle | Camera released on `inactive/paused/hidden`, re-acquired on `resumed` | Capture session survives backgrounding |
 | Storage management | internal `files/` for user data, `cache/` for scan pages, byte accounting, missing-file detection | Storage figures in Settings match created files |
@@ -108,19 +119,40 @@ Additional environment fixes (not app changes):
 
 ## 6. Verification actually performed
 
-**Static analysis:** `flutter analyze` → *No issues found.*
+**Static analysis:** `flutter analyze --no-pub` → *No issues found.*
 
-**Host unit tests:** `flutter test` → 14 tests passed
-(formatting/escaping/serialisation, PDF header & growth, slug/file-name rules).
+**Host unit tests:** `flutter test` → 22 tests passed
+(formatting/escaping/serialisation, PDF header & growth, slug/file-name rules,
+filter metadata, corner-editor fallback, filter switching, crossed-quad guard,
+and missing-image resilience).
 
-**On-device integration tests:** `flutter test integration_test -d emulator-5554` →
-3 tests passed:
+**On-device integration tests:** `flutter test integration_test -d emulator-5554`
+(`Pixel_6`, Android 16 / API 36) → 16 tests passed across two suites:
 
-1. platform channels report app storage and reject a missing PDF;
-2. scan → PDF → thumbnail → SQLite row → search (name/category/origin) → category
-   filter → rename (file moved) → duplicate-name disambiguation → reopen persistence
-   → delete (file + thumbnail removed);
-3. dashboard, library and settings render the stored document.
+1. `integration_test/library_flow_test.dart` (3 tests): platform channels report
+   app storage and reject a missing PDF; scan → PDF → thumbnail → SQLite row →
+   search (name/category/origin) → category filter → rename (file moved) →
+   duplicate-name disambiguation → reopen persistence → delete (file + thumbnail
+   removed); dashboard, library and settings render the stored document.
+2. `integration_test/scan_features_test.dart` (13 tests): full-page detection,
+   8°-rotated detection, missing-image fallback, all four filters verified on
+   decoded pixels, preview generation, small-source preview, mixed-filter
+   multi-page PDF verified via `PdfRenderer` on both pages, perspective
+   trapezoid detection & alignment, uneven-lighting/shadow detection & adaptive
+   B&W shadow preservation, dark-border & near-full-frame detection, blank-frame
+   safe fallback, EXIF 90° orientation end-to-end across detect/preview/rectify,
+   and adjustable editor handles.
+
+**Physical device & release build:**
+
+- Built ARM64 release APK (`flutter build apk --release --target-platform android-arm64`)
+  → `build/app/outputs/flutter-apk/app-release.apk` (19.8 MB).
+- Installed via `adb -s 00118648R004885 install -r` onto Samsung Galaxy A01
+  (`SM-A015`, `arm64-v8a`, Android 16 / SDK 36), preserving existing user data
+  and scanned document (`Scan 2 Dec 23:30`).
+- Launched `com.trove.trove/.MainActivity` on the physical device (`1.54s` cold
+  draw, Vulkan Impeller backend, zero crashes/Flutter errors) and captured
+  updated screenshots in `screenshots/`.
 
 **Manual device walkthrough** (screenshots in `screenshots/`):
 
@@ -129,7 +161,7 @@ Additional environment fixes (not app changes):
 | Launch `com.trove.trove/.MainActivity` | App opens on Home, no crash, no black frame |
 | Home (empty) | "Your archive", 0 documents / 0 scanned / 28.0 KB on disk, scan card, import row, empty-state card |
 | Scan tab → camera | Preview, flash, camera switch, shutter |
-| Capture → crop | Corner editor with 4 draggable handles, Reset, Retake, "Use this page" |
+| Capture → crop | Auto-detected quad pre-filled, 4 draggable handles, filter row, Reset, Retake, "Use this page" |
 | Accept page | "1 page captured", thumbnail, Review (1) |
 | Review | Page tile, name field, six categories, Save PDF |
 | Save | Home shows 1 document / 1 scanned / 141.6 KB, recent strip shows the document |
@@ -160,8 +192,15 @@ flutter build apk --debug     # build/app/outputs/flutter-apk/app-debug.apk
 
 - No OCR: search is metadata-only.
 - Perspective correction is a planar homography; no lens-distortion or curl modelling.
-- Emulator camera output is a synthetic scene, so scan quality must be judged on a
-  real device.
+- Emulator camera output is a synthetic scene, so real-world camera scan quality
+  should be evaluated on the physical device. Automated cropping, perspective
+  correction, EXIF rotation, shadow handling, and all four filters were verified
+  on-device using `scan_features_test.dart`, and the ARM64 release APK was
+  installed and launched on the Samsung Galaxy A01 (`00118648R004885`).
+- Page detection relies on detectable edge/luminance contrast between paper and
+  surface. Same-tone backgrounds or pages clipped across multiple frame edges can
+  yield no quad; the editor then uses a 6% inset and manual corner dragging.
+- A page's filter is chosen before it is accepted; there is no post-hoc re-filter.
 - Single-document import; no batch import.
 - Debug APK is large (all ABIs); use `--target-platform` for smaller builds.
 - If the Flutter SDK path contains a space, `flutter build` fails inside Flutter's

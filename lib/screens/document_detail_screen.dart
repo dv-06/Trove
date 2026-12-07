@@ -180,27 +180,6 @@ class DocumentDetailScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-            const TroveSectionLabel('Stored at'),
-            TroveCard(
-              padding: const EdgeInsets.all(12),
-              children: [
-                SelectableText(
-                  doc.filePath,
-                  style: TroveTypography.labelMd.copyWith(
-                    color: TroveColors.secondary,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'App-private internal storage · no storage permission needed',
-                  style: TroveTypography.bodySm.copyWith(
-                    color: TroveColors.secondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: () => _delete(context, doc),
               style: OutlinedButton.styleFrom(
@@ -288,8 +267,8 @@ class DocumentDetailScreen extends StatelessWidget {
       context,
       title: 'Delete “${document.name}”?',
       message:
-          'The PDF and its thumbnail are removed from storage and the row is '
-          'deleted from SQLite. This cannot be undone.',
+          'This permanently removes the document from this device. This cannot '
+          'be undone.',
     );
     if (!confirmed || !context.mounted) return;
     try {

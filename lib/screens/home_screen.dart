@@ -94,8 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Scan, file and find every paper that matters — '
-                'stored on this device only.',
+                'Scan, crop and organize documents on this device.',
                 style: TroveTypography.bodyMd.copyWith(
                   color: TroveColors.secondary,
                   height: 1.5,
@@ -136,12 +135,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 _ActionRow(
                   icon: Icons.upload_file_outlined,
                   title: 'Import a PDF or image',
-                  subtitle: 'Copied into TROVE from the device',
+                  subtitle: 'Add from device storage',
                   onTap: _importDocument,
                 ),
                 const SizedBox(height: 20),
                 if (library.totalDocuments == 0)
-                  _EmptyArchive(onScan: _startScan, onImport: _importDocument)
+                  const _EmptyArchive()
                 else ...[
                   TroveSectionLabel(
                     'Recent',
@@ -409,10 +408,7 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _EmptyArchive extends StatelessWidget {
-  const _EmptyArchive({required this.onScan, required this.onImport});
-
-  final VoidCallback onScan;
-  final VoidCallback onImport;
+  const _EmptyArchive();
 
   @override
   Widget build(BuildContext context) {
@@ -426,10 +422,11 @@ class _EmptyArchive extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.inventory_2_outlined,
-            size: 22,
-            color: TroveColors.primary,
+          Image.asset(
+            'assets/branding/trove_mark.png',
+            width: 38,
+            height: 38,
+            filterQuality: FilterQuality.high,
           ),
           const SizedBox(height: 12),
           Text(
@@ -440,27 +437,12 @@ class _EmptyArchive extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Scan your first page and TROVE will build a PDF, store it on this '
-            'device and file it under a category you choose.',
+            'Scanned and imported PDFs are stored privately on this device '
+            'and appear here for quick access.',
             style: TroveTypography.bodyMd.copyWith(
               color: TroveColors.secondary,
               height: 1.5,
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              FilledButton.icon(
-                onPressed: onScan,
-                icon: const Icon(Icons.document_scanner_outlined, size: 18),
-                label: const Text('Scan'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: onImport,
-                child: const Text('Import'),
-              ),
-            ],
           ),
         ],
       ),

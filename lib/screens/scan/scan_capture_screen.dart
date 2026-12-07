@@ -161,19 +161,33 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen>
     try {
       final file = await controller.takePicture();
       final sessionDirectory = await _ensureSessionDirectory();
-      if (!mounted) return;
-      final corrected = await Navigator.of(context).push<String>(
-        MaterialPageRoute<String>(
-          builder: (_) => CornerEditScreen(
-            imagePath: file.path,
-            sessionDirectory: sessionDirectory,
-            pageNumber: _pages.length + 1,
+      if (!mounted) {
+        unawaited(
+          File(file.path).delete().then((_) {}, onError: (Object _) {}),
+        );
+        return;
+      }
+      String? corrected;
+      try {
+        corrected = await Navigator.of(context).push<String>(
+          MaterialPageRoute<String>(
+            builder: (_) => CornerEditScreen(
+              imagePath: file.path,
+              sessionDirectory: sessionDirectory,
+              pageNumber: _pages.length + 1,
+            ),
           ),
-        ),
-      );
+        );
+      } finally {
+        if (corrected != file.path) {
+          unawaited(
+            File(file.path).delete().then((_) {}, onError: (Object _) {}),
+          );
+        }
+      }
       if (!mounted) return;
       if (corrected != null && corrected.isNotEmpty) {
-        setState(() => _pages.add(corrected));
+        setState(() => _pages.add(corrected!));
       }
     } on CameraException catch (error) {
       if (!mounted) return;
@@ -378,12 +392,14 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen>
                 tooltip: _torchOn ? 'Turn flash off' : 'Turn flash on',
                 onPressed: _toggleTorch,
               ),
-              const SizedBox(width: 8),
-              _OverlayButton(
-                icon: Icons.cameraswitch_outlined,
-                tooltip: 'Switch camera',
-                onPressed: _cameras.length > 1 ? _switchCamera : null,
-              ),
+              if (_cameras.length > 1) ...[
+                const SizedBox(width: 8),
+                _OverlayButton(
+                  icon: Icons.cameraswitch_outlined,
+                  tooltip: 'Switch camera',
+                  onPressed: _switchCamera,
+                ),
+              ],
             ],
           ),
         ),
@@ -472,15 +488,17 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen>
                     const Spacer(),
                     SizedBox(
                       width: 48,
-                      child: TextButton(
-                        onPressed: _pages.isEmpty ? null : _undoLastPage,
-                        style: TextButton.styleFrom(
-                          foregroundColor: TroveColors.onPrimary,
-                          minimumSize: const Size(48, 48),
-                          padding: EdgeInsets.zero,
-                        ),
-                        child: const Icon(Icons.undo, size: 20),
-                      ),
+                      child: _pages.isEmpty
+                          ? const SizedBox.shrink()
+                          : TextButton(
+                              onPressed: _undoLastPage,
+                              style: TextButton.styleFrom(
+                                foregroundColor: TroveColors.onPrimary,
+                                minimumSize: const Size(48, 48),
+                                padding: EdgeInsets.zero,
+                              ),
+                              child: const Icon(Icons.undo, size: 20),
+                            ),
                     ),
                   ],
                 ),
@@ -755,14 +773,6 @@ class _PermissionGate extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           TextButton(onPressed: onCancel, child: const Text('Not now')),
-          const SizedBox(height: 16),
-          Text(
-            'android.permission.CAMERA · requested at runtime',
-            textAlign: TextAlign.center,
-            style: TroveTypography.labelSm.copyWith(
-              color: TroveColors.secondary,
-            ),
-          ),
         ],
       ),
     );

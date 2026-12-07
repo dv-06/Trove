@@ -4,4 +4,5 @@
          and the adaptive icon match the Flutter theme exactly. -->
     <color name="trove_ivory">#FBF9F5</color>
     <color name="trove_terracotta">#974221</color>
+    <color name="trove_logo_bg">#833C2B</color>
 </resources>

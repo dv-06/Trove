@@ -11,8 +11,7 @@ import '../widgets/app_header.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/shared_widgets.dart';
 
-/// Settings: storage, privacy, clear-data and the OS concept map used for the
-/// lab viva.
+/// Settings: storage, privacy, clear-data and app details.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -88,7 +87,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Storage, privacy and what this build demonstrates.',
+                'Local storage, privacy and app details.',
                 style: TroveTypography.bodyMd.copyWith(
                   color: TroveColors.secondary,
                 ),
@@ -194,23 +193,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       height: 1.6,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Permissions requested: CAMERA (scanning) only. No internet '
-                    'permission is declared, so the app cannot upload anything.',
-                    style: TroveTypography.bodySm.copyWith(
-                      color: TroveColors.secondary,
-                      height: 1.6,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              const TroveSectionLabel('Operating system concepts'),
-              TroveCard(
-                children: [
-                  for (final concept in _osConcepts)
-                    _ConceptRow(concept: concept),
                 ],
               ),
               const SizedBox(height: 18),
@@ -222,9 +204,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       Image.asset(
                         'assets/branding/trove_mark.png',
-                        width: 34,
-                        height: 34,
-                        filterQuality: FilterQuality.medium,
+                        width: 40,
+                        height: 40,
+                        filterQuality: FilterQuality.high,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -252,116 +234,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 14),
                   const Divider(height: 1),
-                  _InfoRow(title: 'Version', value: TroveInfo.versionLabel, mono: true),
                   _InfoRow(
-                    title: 'Build target',
-                    value: 'Android · Flutter',
-                    mono: true,
-                  ),
-                  _InfoRow(
-                    title: 'Package',
-                    value: 'com.trove.trove',
+                    title: 'Version',
+                    value: TroveInfo.versionLabel,
                     mono: true,
                     isLast: true,
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Center(
-                child: Text(
-                  'TROVE · Basics of Operating Systems lab',
-                  style: TroveTypography.labelSm.copyWith(
-                    color: TroveColors.secondary,
-                  ),
-                ),
-              ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The lab mapping, shown in-app so it can be demonstrated during a viva.
-const List<({String concept, String detail})> _osConcepts = [
-  (
-    concept: 'File management',
-    detail:
-        'Every document is a PDF file under app-private storage. Create, read, '
-        'rename and delete all run through dart:io.',
-  ),
-  (
-    concept: 'SQLite database',
-    detail:
-        'Document metadata lives in trove.sqlite. Search and category filters '
-        'are SQL queries with indexes on updated_at and category.',
-  ),
-  (
-    concept: 'Permissions',
-    detail:
-        'CAMERA is declared in the manifest and requested at runtime; a '
-        'permanent denial routes to Android settings.',
-  ),
-  (
-    concept: 'Intents',
-    detail:
-        'Open and Share dispatch ACTION_VIEW / ACTION_SEND with a FileProvider '
-        'content URI handled by Kotlin.',
-  ),
-  (
-    concept: 'Process lifecycle',
-    detail:
-        'The camera is released when the app leaves the foreground and '
-        're-acquired on resume, so another app can take the device.',
-  ),
-  (
-    concept: 'Storage management',
-    detail:
-        'PDFs and thumbnails are separated, cache is used for scan pages, and '
-        'missing files are detected and reported instead of crashing.',
-  ),
-  (
-    concept: 'Concurrency',
-    detail:
-        'PDF building, thumbnailing and perspective correction run on '
-        'background isolates so the UI thread never blocks.',
-  ),
-];
-
-class _ConceptRow extends StatelessWidget {
-  const _ConceptRow({required this.concept});
-
-  final ({String concept, String detail}) concept;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: TroveColors.surfaceContainerHighest),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            concept.concept,
-            style: TroveTypography.bodyMd.copyWith(
-              color: TroveColors.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            concept.detail,
-            style: TroveTypography.bodySm.copyWith(
-              color: TroveColors.secondary,
-              height: 1.45,
-            ),
-          ),
-        ],
       ),
     );
   }

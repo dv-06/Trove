@@ -11,6 +11,26 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+.ccode/
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+
+# Local databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Build artifacts
+*.apk
+*.aab
+*.ap_
 
 # IntelliJ related
 *.iml
@@ -43,3 +63,5 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
+/android/.kotlin/
